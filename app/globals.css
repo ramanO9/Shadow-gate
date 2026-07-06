@@ -1,0 +1,372 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===========================
+   CSS CUSTOM PROPERTIES
+   =========================== */
+:root {
+  --color-void: #000000;
+  --color-shadow: #0a0a0f;
+  --color-deep-purple: #1a0a2e;
+  --color-royal-purple: #2d1b69;
+  --color-electric-purple: #7c3aed;
+  --color-energy-blue: #1d4ed8;
+  --color-glow-blue: #60a5fa;
+  --color-ancient-gold: #b45309;
+  --color-ember: #dc2626;
+
+  --font-cinzel: 'Cinzel', serif;
+  --font-cormorant: 'Cormorant Garamond', serif;
+  --font-inter: 'Inter', sans-serif;
+}
+
+/* ===========================
+   RESET & BASE
+   =========================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto; /* Lenis handles smooth scroll */
+  background: #000000;
+}
+
+body {
+  background: #000000;
+  color: #ffffff;
+  font-family: var(--font-inter);
+  overflow-x: hidden;
+  cursor: none; /* Custom cursor */
+}
+
+/* ===========================
+   CUSTOM CURSOR
+   =========================== */
+.cursor {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(124, 58, 237, 0.8);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease, width 0.3s ease, height 0.3s ease, background 0.3s ease;
+  mix-blend-mode: screen;
+}
+
+.cursor-follower {
+  position: fixed;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(124, 58, 237, 0.4);
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+  mix-blend-mode: screen;
+}
+
+/* ===========================
+   SCROLLABLE CONTAINER
+   =========================== */
+.scroll-container {
+  position: relative;
+  /* Height is set by JS based on number of scenes */
+}
+
+/* ===========================
+   CANVAS OVERLAY
+   =========================== */
+.canvas-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+}
+
+/* ===========================
+   UI OVERLAY LAYER
+   =========================== */
+.ui-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* ===========================
+   LOADING SCREEN
+   =========================== */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  background: #000000;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+}
+
+.loading-title {
+  font-family: var(--font-cinzel);
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, #7c3aed, #60a5fa, #7c3aed);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 3s linear infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+.loading-bar-container {
+  width: 200px;
+  height: 1px;
+  background: rgba(124, 58, 237, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.loading-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #7c3aed, #60a5fa, transparent);
+  width: 60%;
+  animation: loadingSlide 1.5s ease-in-out infinite;
+}
+
+@keyframes loadingSlide {
+  0% { left: -60%; }
+  100% { left: 100%; }
+}
+
+.loading-text {
+  font-family: var(--font-cormorant);
+  font-size: 0.875rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(96, 165, 250, 0.7);
+}
+
+/* ===========================
+   SCROLL PROMPT
+   =========================== */
+.scroll-prompt {
+  position: fixed;
+  bottom: 3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.scroll-prompt-text {
+  font-family: var(--font-cinzel);
+  font-size: 0.75rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  animation: fadeUpDown 3s ease-in-out infinite;
+}
+
+.scroll-prompt-line {
+  width: 1px;
+  height: 60px;
+  background: linear-gradient(to bottom, rgba(124, 58, 237, 0.8), transparent);
+  animation: growLine 3s ease-in-out infinite;
+  transform-origin: top;
+}
+
+@keyframes fadeUpDown {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 0.8; transform: translateY(-4px); }
+}
+
+@keyframes growLine {
+  0%, 100% { transform: scaleY(0.5); opacity: 0.3; }
+  50% { transform: scaleY(1); opacity: 0.8; }
+}
+
+/* ===========================
+   SCENE TITLE
+   =========================== */
+.scene-title-container {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.scene-title-eyebrow {
+  font-family: var(--font-cinzel);
+  font-size: clamp(0.6rem, 1.5vw, 0.875rem);
+  letter-spacing: 0.6em;
+  text-transform: uppercase;
+  color: rgba(124, 58, 237, 0.8);
+  margin-bottom: 1rem;
+}
+
+.scene-title-main {
+  font-family: var(--font-cinzel);
+  font-size: clamp(2.5rem, 8vw, 7rem);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(124, 58, 237, 0.9) 60%,
+    rgba(96, 165, 250, 0.7) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.scene-title-sub {
+  font-family: var(--font-cormorant);
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  font-style: italic;
+  letter-spacing: 0.2em;
+  color: rgba(96, 165, 250, 0.6);
+  margin-top: 1.5rem;
+}
+
+.scene-title-divider {
+  width: 100px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #7c3aed, transparent);
+  margin: 1.5rem auto;
+}
+
+/* ===========================
+   VIGNETTE OVERLAY
+   =========================== */
+.vignette-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    rgba(0, 0, 0, 0.6) 100%
+  );
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ===========================
+   SCREEN SHAKE
+   =========================== */
+@keyframes screenShake {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  10% { transform: translate(-2px, -1px) rotate(-0.5deg); }
+  20% { transform: translate(2px, 1px) rotate(0.5deg); }
+  30% { transform: translate(-1px, 2px) rotate(-0.3deg); }
+  40% { transform: translate(1px, -2px) rotate(0.3deg); }
+  50% { transform: translate(-2px, 1px) rotate(-0.5deg); }
+  60% { transform: translate(2px, -1px) rotate(0.5deg); }
+  70% { transform: translate(-1px, -2px) rotate(-0.3deg); }
+  80% { transform: translate(1px, 2px) rotate(0.3deg); }
+  90% { transform: translate(-2px, -1px) rotate(-0.5deg); }
+}
+
+.screen-shake {
+  animation: screenShake 0.5s ease-in-out;
+}
+
+/* ===========================
+   GRADIENT OVERLAYS
+   =========================== */
+.scene-fade-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 200px;
+  background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+  pointer-events: none;
+  z-index: 8;
+}
+
+.scene-fade-bottom {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 200px;
+  background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* ===========================
+   SELECTION
+   =========================== */
+::selection {
+  background: rgba(124, 58, 237, 0.3);
+  color: white;
+}
+
+/* ===========================
+   SCROLLBAR
+   =========================== */
+::-webkit-scrollbar {
+  width: 2px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(124, 58, 237, 0.5);
+  border-radius: 1px;
+}
+
+/* ===========================
+   RESPONSIVE ADJUSTMENTS
+   =========================== */
+@media (max-width: 768px) {
+  .scroll-prompt-text {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+  }
+
+  .scene-title-main {
+    font-size: clamp(2rem, 10vw, 4rem);
+  }
+}
